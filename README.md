@@ -1,5 +1,7 @@
 # SWPU-DataGenius 官网前端
 
+Frontend applications for the BigData team website and admin dashboard.
+
 pnpm workspace 管理的 Vue 3 单体仓库，本次实现 `apps/website`。
 
 ```text
@@ -51,3 +53,4 @@ pnpm typecheck
 ## 字体
 
 英文使用自托管的 Inter Variable（`@fontsource-variable/inter`）；中文优先使用系统中的 Noto Sans SC，回退到苹方 / 微软雅黑，避免依赖境外字体 CDN。
+
