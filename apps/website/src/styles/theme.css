@@ -1,0 +1,48 @@
+/**
+ * 设计 Token：颜色 / 字体 / 圆角 / 动效曲线 / 版心宽度。
+ * 这是全站唯一的视觉参数来源：Tailwind 工具类、Canvas、SVG 都从这里取值。
+ */
+@theme {
+  /* ---- 颜色 ---- */
+  --color-navy-950: #0a101c;
+  --color-navy-900: #101827;
+  --color-navy-800: #17223a;
+  --color-navy-700: #22304c;
+
+  --color-ink: #202938;
+  --color-ink-muted: #5b667a;
+  /** 深色背景上的次要文字 */
+  --color-mist: #a7b2c6;
+
+  --color-surface: #f5f7fb;
+  --color-line: #e2e7f0;
+  --color-line-strong: #cfd6e4;
+
+  /* 三个方向各占一个品牌色，地位平等 */
+  --color-brand-blue: #4263eb;
+  --color-brand-purple: #7957d5;
+  --color-brand-teal: #19b6b0;
+
+  /* ---- 字体 ---- */
+  --font-sans:
+    'Inter Variable', 'Inter', 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei',
+    system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* ---- 圆角（10px–16px 区间） ---- */
+  --radius-btn: 12px;
+  --radius-card: 14px;
+  --radius-panel: 16px;
+  --radius-pill: 999px;
+
+  /* ---- 动效 ---- */
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-accordion-down: accordion-down 0.3s var(--ease-brand);
+  --animate-accordion-up: accordion-up 0.24s var(--ease-brand);
+  --animate-float-slow: float-slow 9s ease-in-out infinite;
+  --animate-pulse-soft: pulse-soft 3.2s ease-in-out infinite;
+  --animate-dash-flow: dash-flow 1.6s linear infinite;
+  --animate-marquee: marquee 38s linear infinite;
+
+  /* ---- 版心 ---- */
+  --container-page: 1200px;
+}

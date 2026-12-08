@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+@import './theme.css';
+@import './base.css';
+@import './motion.css';
+@import './utilities.css';
+
+/* workspace 内的 UI 包也参与类名扫描 */
+@source '../../../../packages';

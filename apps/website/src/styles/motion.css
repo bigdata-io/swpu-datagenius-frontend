@@ -1,0 +1,78 @@
+/**
+ * 关键帧与动效降级规则。
+ * 规则：关闭动效（系统偏好或用户开关）后，页面必须完整可读可操作。
+ */
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--reka-accordion-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--reka-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* 持续运行的循环动画：关闭动效时全部停止 */
+html[data-motion='off'] .motion-loop,
+html[data-motion='off'] [class*='animate-'] {
+  animation: none !important;
+}
+
+/* 滚动触发的初始隐藏状态：关闭动效时强制还原 */
+html[data-motion='off'] [data-reveal],
+html[data-motion='off'] [data-mask] {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

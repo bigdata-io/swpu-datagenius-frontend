@@ -1,0 +1,15 @@
+{
+  "name": "@swpu/utils",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@swpu/types": "workspace:*",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.7.3"
+  }
+}
