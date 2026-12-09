@@ -32,6 +32,7 @@ export default {
     language: '切换语言',
     langCurrent: '中',
     langTarget: 'EN',
+    signIn: '登录',
   },
 
   common: {
@@ -215,6 +216,30 @@ export default {
     applyNote: '招新时间与报名方式尚未公布，确定后会在本页与团队动态中通知。',
     secondaryCta: '先看看我们在做什么',
     faqTitle: '常见问题',
+  },
+
+  auth: {
+    title: '登录 DataGenius',
+    subtitle: '账号用于招新报名、内容投稿、OnlineJudge 账号打通与个人中心。',
+    emailLabel: '邮箱',
+    emailPlaceholder: '输入邮箱地址',
+    codeLabel: '验证码',
+    codePlaceholder: '6 位数字',
+    sendCode: '发送验证码',
+    resend: '重新发送',
+    resendIn: '{n}s 后重发',
+    submit: '登录',
+    cancel: '取消',
+    signedIn: '已登录',
+    errors: {
+      emailRequired: '请先填写邮箱',
+      emailInvalid: '请输入有效的邮箱地址',
+      codeRequired: '请输入验证码',
+      codeInvalid: '验证码不正确或已过期，请重新获取',
+      sendFailed: '验证码发送失败，请稍后重试',
+      verifyFailed: '登录失败，请稍后重试',
+      serviceUnavailable: '登录服务尚未开放，请稍后再试',
+    },
   },
 
   footer: {

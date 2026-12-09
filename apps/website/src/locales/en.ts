@@ -34,6 +34,7 @@ const en: typeof zh = {
     language: 'Switch language',
     langCurrent: 'EN',
     langTarget: '中',
+    signIn: 'Sign in',
   },
 
   common: {
@@ -217,6 +218,30 @@ const en: typeof zh = {
     applyNote: 'Recruitment dates and application details are not announced yet. They will be posted here and in team updates.',
     secondaryCta: 'See what we are building',
     faqTitle: 'FAQ',
+  },
+
+  auth: {
+    title: 'Sign in to DataGenius',
+    subtitle: 'Your account connects recruitment applications, submissions, OnlineJudge and your profile.',
+    emailLabel: 'Email',
+    emailPlaceholder: 'Enter your email address',
+    codeLabel: 'Code',
+    codePlaceholder: '6-digit code',
+    sendCode: 'Send code',
+    resend: 'Resend',
+    resendIn: 'Resend in {n}s',
+    submit: 'Sign in',
+    cancel: 'Cancel',
+    signedIn: 'Signed in',
+    errors: {
+      emailRequired: 'Enter your email first',
+      emailInvalid: 'Enter a valid email address',
+      codeRequired: 'Enter the verification code',
+      codeInvalid: 'The code is incorrect or expired. Request a new one.',
+      sendFailed: 'Could not send the code. Try again later.',
+      verifyFailed: 'Sign-in failed. Try again later.',
+      serviceUnavailable: 'Sign-in is not available yet.',
+    },
   },
 
   footer: {

@@ -11,6 +11,7 @@ const env = import.meta.env
 export const siteConfig: SiteConfig = {
   name: 'SWPU-DataGenius',
   github: 'https://github.com/bigdata-io',
+  apiBaseUrl: normalizeUrl(env.VITE_API_BASE_URL),
   onlineJudge: {
     url: normalizeUrl(env.VITE_OJ_URL),
   },

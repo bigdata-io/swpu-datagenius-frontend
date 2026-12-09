@@ -82,9 +82,33 @@ export interface NavItem {
   emphasis?: boolean
 }
 
+/** 登录接口返回的用户信息 */
+export interface AuthUser {
+  email: string
+  displayName?: string
+}
+
+/** 登录成功后的会话（token 仅保存在内存中） */
+export interface AuthSession {
+  token: string
+  user: AuthUser
+}
+
+/** 认证流程的错误码，对应前端可展示的文案 key */
+export type AuthErrorCode =
+  | 'emailRequired'
+  | 'emailInvalid'
+  | 'codeRequired'
+  | 'codeInvalid'
+  | 'sendFailed'
+  | 'verifyFailed'
+  | 'serviceUnavailable'
+
 export interface SiteConfig {
   name: string
   github: string
+  /** REST API 服务地址；为空时认证接口不可用 */
+  apiBaseUrl?: string
   onlineJudge: {
     /** 平台地址；为空时前端必须禁止跳转 */
     url?: string

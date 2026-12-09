@@ -1,16 +1,22 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { Menu } from 'lucide-vue-next'
 import { NAV_ITEMS } from '@swpu/shared'
+import { Button } from '@swpu/ui'
 import BrandLogo from '@/components/common/BrandLogo.vue'
+import LoginDialog from '@/components/auth/LoginDialog.vue'
 import { useScrollState } from '@/composables/useScrollState'
+import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 import LocaleSwitch from './LocaleSwitch.vue'
 
 const { t } = useI18n()
 const route = useRoute()
 const ui = useUiStore()
+const auth = useAuthStore()
+const loginOpen = ref(false)
 const { progress, scrolled } = useScrollState()
 
 function isActive(path: string): boolean {
@@ -50,6 +56,15 @@ function isActive(path: string): boolean {
       </nav>
 
       <div class="flex items-center gap-2">
+        <Button
+          variant="outlineInverse"
+          size="sm"
+          class="h-10 px-3 sm:px-4"
+          :aria-label="auth.isLoggedIn ? auth.user?.email : t('nav.signIn')"
+          @click="loginOpen = true"
+        >
+          {{ auth.isLoggedIn ? t('auth.signedIn') : t('nav.signIn') }}
+        </Button>
         <LocaleSwitch class="hidden sm:inline-flex" />
         <button
           type="button"
@@ -62,6 +77,8 @@ function isActive(path: string): boolean {
         </button>
       </div>
     </div>
+
+    <LoginDialog v-model:open="loginOpen" />
 
     <!-- 滚动进度 -->
     <div class="h-px w-full bg-white/6" aria-hidden="true">
