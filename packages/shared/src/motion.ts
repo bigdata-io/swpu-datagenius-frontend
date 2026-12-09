@@ -20,6 +20,13 @@ export const motion = {
     tight: 0.05,
     base: 0.09,
     loose: 0.14,
+    hero: 0.11,
+  },
+  /** 首屏与页面切换的位移量，避免各组件各写一套 */
+  entry: {
+    y: 24,
+    canvasScale: 0.9,
+    pageY: 14,
   },
   /** 滚动触发的默认参数 */
   reveal: {

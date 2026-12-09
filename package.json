@@ -6,6 +6,7 @@
   "packageManager": "pnpm@9.15.0",
   "scripts": {
     "dev": "pnpm --filter @swpu/website dev",
+    "start": "node apps/website/server.mjs",
     "build": "pnpm --filter @swpu/website build",
     "preview": "pnpm --filter @swpu/website preview",
     "typecheck": "pnpm --filter @swpu/website typecheck"

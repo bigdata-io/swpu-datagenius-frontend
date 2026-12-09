@@ -44,6 +44,7 @@
     top: var(--header-h);
     min-height: calc(100vh - var(--header-h));
     display: flex;
-    align-items: center;
+    align-items: flex-start;
+    padding-block: clamp(1rem, 4vh, 3rem);
   }
 }

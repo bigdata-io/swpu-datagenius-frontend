@@ -7,11 +7,12 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <PageHero
-    :eyebrow="t('nav.members')"
-    :title="t('pages.members.title')"
-    :lead="t('pages.members.lead')"
-  />
+  <div class="page-root">
+    <PageHero
+      :eyebrow="t('nav.members')"
+      :title="t('pages.members.title')"
+    />
 
-  <MembersSection :show-header="false" filterable />
+    <MembersSection :show-header="false" />
+  </div>
 </template>

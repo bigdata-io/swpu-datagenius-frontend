@@ -27,9 +27,9 @@ const color = computed(() => ACCENT_CSS_VAR[props.accent])
     viewBox="0 0 64 64"
     fill="none"
     aria-hidden="true"
-    class="shrink-0 rounded-card"
+    class="shrink-0 rounded-full"
   >
-    <rect width="64" height="64" rx="14" fill="var(--color-navy-900)" />
+    <rect width="64" height="64" rx="32" fill="var(--color-navy-900)" />
     <circle cx="32" cy="32" r="21" :stroke="color" stroke-opacity="0.35" stroke-width="1.5" />
 
     <circle v-if="variant === 0" cx="32" cy="32" r="9" :fill="color" />

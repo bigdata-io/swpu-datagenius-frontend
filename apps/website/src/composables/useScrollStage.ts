@@ -1,5 +1,6 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
+import { motion } from '@swpu/shared'
 import { ScrollTrigger } from '@/lib/motion'
 import { usePreferencesStore } from '@/stores/preferences'
 import { useMediaQuery } from './useMediaQuery'
@@ -27,7 +28,9 @@ export function useScrollStage(count: number) {
   const progress = ref(0)
 
   const stageStyle = computed(() =>
-    scrollMode.value ? { height: `${count * 100}vh` } : undefined,
+    scrollMode.value
+      ? { height: `${count * motion.scrollStage.perScreen * 100}vh` }
+      : undefined,
   )
 
   let trigger: ScrollTrigger | undefined

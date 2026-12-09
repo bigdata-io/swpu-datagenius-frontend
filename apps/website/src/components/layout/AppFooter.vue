@@ -62,9 +62,6 @@ const year = new Date().getFullYear()
               <span class="text-mist">{{ t('pages.contact.addressLabel') }}：</span>
               <span class="text-white/80">{{ siteConfig.contact.address }}</span>
             </li>
-            <li v-if="!siteConfig.contact.email && !siteConfig.contact.address" class="text-mist">
-              {{ t('footer.contactTbd') }}
-            </li>
           </ul>
         </div>
       </div>
@@ -84,7 +81,7 @@ const year = new Date().getFullYear()
       aria-hidden="true"
       class="pointer-events-none select-none whitespace-nowrap text-center text-[9vw] font-semibold leading-none tracking-tight text-white/[0.04]"
     >
-      SWPU-DataGenius
+      {{ siteConfig.name }}
     </p>
   </footer>
 </template>

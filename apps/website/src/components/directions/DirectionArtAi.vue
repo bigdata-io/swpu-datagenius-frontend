@@ -2,7 +2,9 @@
 /**
  * AI 方向视觉：权重矩阵 + 收敛曲线。
  * 用「数值分布」的抽象表达代替常见的大脑 / 神经网络图像。
+ * 激活时扫描带加速、热点心跳加快，强调「正在计算」。
  */
+withDefaults(defineProps<{ active?: boolean }>(), { active: false })
 const cols = 12
 const rows = 7
 const cell = 22
@@ -31,10 +33,15 @@ const curve = Array.from({ length: 12 }, (_, index) => {
 </script>
 
 <template>
-  <svg viewBox="0 0 400 300" class="h-full w-full" aria-hidden="true">
+  <svg
+    viewBox="0 0 400 300"
+    class="h-full w-full"
+    :class="{ 'is-active': active }"
+    aria-hidden="true"
+  >
     <rect width="400" height="300" fill="var(--color-navy-900)" />
 
-    <g>
+    <g data-art-step>
       <rect
         v-for="item in cells"
         :key="item.key"
@@ -52,6 +59,7 @@ const curve = Array.from({ length: 12 }, (_, index) => {
 
     <!-- 扫描光带：示意「正在读取一行」 -->
     <rect
+      data-art-step
       class="scan motion-loop"
       :x="originX"
       :y="originY"
@@ -64,6 +72,7 @@ const curve = Array.from({ length: 12 }, (_, index) => {
 
     <!-- 收敛曲线 -->
     <polyline
+      data-art-step
       class="motion-loop"
       points="68,262 332,262"
       stroke="#ffffff"
@@ -72,6 +81,7 @@ const curve = Array.from({ length: 12 }, (_, index) => {
       fill="none"
     />
     <polyline
+      data-art-step
       class="dash motion-loop"
       :points="curve"
       stroke="var(--color-brand-blue)"
@@ -114,5 +124,13 @@ const curve = Array.from({ length: 12 }, (_, index) => {
   to {
     stroke-dashoffset: -24;
   }
+}
+
+.is-active .scan {
+  animation-duration: 3.2s;
+}
+
+.is-active .dash {
+  animation-duration: 1.4s;
 }
 </style>

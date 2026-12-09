@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
-import { Badge } from '@swpu/ui'
 
 /**
  * 明确标记的视觉占位：用于还没有真实图片 / 截图的位置。
@@ -19,8 +17,6 @@ withDefaults(
     tone: 'light',
   },
 )
-
-const { t } = useI18n()
 </script>
 
 <template>
@@ -39,9 +35,6 @@ const { t } = useI18n()
 
     <div class="relative flex h-full flex-col items-center justify-center gap-2.5 p-6 text-center">
       <slot>
-        <Badge :variant="tone === 'dark' ? 'placeholderInverse' : 'placeholder'">
-          {{ t('common.placeholder') }}
-        </Badge>
         <p class="text-sm font-medium" :class="tone === 'dark' ? 'text-white/85' : 'text-ink'">
           {{ label }}
         </p>

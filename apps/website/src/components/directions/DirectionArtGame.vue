@@ -2,7 +2,9 @@
 /**
  * 游戏开发方向视觉：像素网格与角色方块。
  * 一个方块角色在平台上起跳，强调「玩法与手感」。
+ * 激活时角色跳得更快、收集物转得更急，用节奏变化回应选择。
  */
+withDefaults(defineProps<{ active?: boolean }>(), { active: false })
 const cell = 28
 const originX = 60
 const originY = 36
@@ -45,10 +47,15 @@ const tileRect = (col: number, row: number) => ({
 </script>
 
 <template>
-  <svg viewBox="0 0 400 300" class="h-full w-full" aria-hidden="true">
+  <svg
+    viewBox="0 0 400 300"
+    class="h-full w-full"
+    :class="{ 'is-active': active }"
+    aria-hidden="true"
+  >
     <rect width="400" height="300" fill="var(--color-navy-900)" />
 
-    <g stroke="#ffffff" stroke-opacity="0.07" stroke-width="1">
+    <g data-art-step stroke="#ffffff" stroke-opacity="0.07" stroke-width="1">
       <line
         v-for="line in gridLines"
         :key="line.key"
@@ -59,7 +66,7 @@ const tileRect = (col: number, row: number) => ({
       />
     </g>
 
-    <g>
+    <g data-art-step>
       <rect
         v-for="(tile, index) in tiles"
         :key="index"
@@ -71,7 +78,7 @@ const tileRect = (col: number, row: number) => ({
     </g>
 
     <!-- 角色方块：持续起跳 -->
-    <g class="hero motion-loop">
+    <g data-art-step class="hero motion-loop">
       <rect
         v-bind="tileRect(1, 5)"
         rx="5"
@@ -97,6 +104,7 @@ const tileRect = (col: number, row: number) => ({
 
     <!-- 收集物 -->
     <circle
+      data-art-step
       class="coin motion-loop"
       :cx="originX + 7 * cell + cell / 2"
       :cy="originY + 2 * cell + cell / 2"
@@ -148,5 +156,13 @@ const tileRect = (col: number, row: number) => ({
     transform: scaleX(0.25);
     opacity: 0.45;
   }
+}
+
+.is-active .hero {
+  animation-duration: 0.95s;
+}
+
+.is-active .coin {
+  animation-duration: 1.4s;
 }
 </style>

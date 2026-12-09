@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { i18n } from '@/i18n'
+import { siteConfig } from '@/config/site'
 import HomeView from '@/views/HomeView.vue'
 
 declare module 'vue-router' {
@@ -89,7 +90,7 @@ const router = createRouter({
 /** 标题跟随当前语言更新 */
 export function updateDocumentTitle(titleKey?: string): void {
   if (typeof document === 'undefined') return
-  const suffix = 'SWPU-DataGenius'
+  const suffix = siteConfig.name
   document.title = titleKey ? `${i18n.global.t(titleKey)} — ${suffix}` : suffix
 }
 

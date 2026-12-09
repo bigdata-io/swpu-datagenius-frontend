@@ -1,15 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { ArrowRight, ArrowUpRight } from 'lucide-vue-next'
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-  Button,
-} from '@swpu/ui'
-import { faqs } from '@/data/faq'
-import { useLocalized } from '@/composables/useLocalized'
+import { Button } from '@swpu/ui'
 import { useMessageArray } from '@/composables/useMessages'
 import { useRecruitmentApply } from '@/composables/useSiteEntries'
 import SectionHeader from '@/components/common/SectionHeader.vue'
@@ -22,7 +14,6 @@ interface Principle {
 
 const { t } = useI18n()
 const props = withDefaults(defineProps<{ showHeader?: boolean }>(), { showHeader: true })
-const { text } = useLocalized()
 const titleLines = useMessageArray<string>('recruitment.titleLines')
 const principles = useMessageArray<Principle>('recruitment.principles')
 const { url: applyUrl, available: applyAvailable } = useRecruitmentApply()
@@ -59,20 +50,18 @@ const { url: applyUrl, available: applyAvailable } = useRecruitmentApply()
         </li>
       </ul>
 
-      <div class="mt-16 grid gap-12 lg:mt-24 lg:grid-cols-12 lg:gap-12">
+      <div class="mt-16 lg:mt-24">
         <!-- 报名入口 -->
-        <div v-reveal class="lg:col-span-5">
+        <div v-reveal class="mx-auto max-w-2xl">
           <div class="rounded-panel border border-dashed border-white/25 p-6 sm:p-8">
             <h3 class="text-lg font-semibold text-white">{{ t('recruitment.applyTitle') }}</h3>
-            <p class="mt-3 text-sm leading-relaxed text-mist">{{ t('recruitment.applyNote') }}</p>
-
             <div class="mt-6 flex flex-wrap items-center gap-3">
               <Button v-if="applyAvailable" :href="applyUrl" size="lg" variant="inverse">
                 {{ t('recruitment.apply') }}
                 <ArrowUpRight class="size-4" aria-hidden="true" />
               </Button>
               <Button v-else size="lg" variant="outlineInverse" disabled aria-disabled="true">
-                {{ t('recruitment.applyDisabled') }}
+                {{ t('recruitment.applyTitle') }}
               </Button>
 
               <Button to="/directions" size="lg" variant="ghostInverse">
@@ -81,24 +70,6 @@ const { url: applyUrl, available: applyAvailable } = useRecruitmentApply()
               </Button>
             </div>
           </div>
-        </div>
-
-        <!-- 常见问题 -->
-        <div v-reveal="{ delay: 0.1 }" class="lg:col-span-7">
-          <h3 class="text-sm font-semibold tracking-wide text-white">
-            {{ t('recruitment.faqTitle') }}
-          </h3>
-
-          <Accordion type="single" collapsible class="mt-4 border-t border-white/12 text-white">
-            <AccordionItem v-for="item in faqs" :key="item.id" :value="item.id">
-              <AccordionTrigger class="text-white hover:text-brand-teal">
-                {{ text(item.question) }}
-              </AccordionTrigger>
-              <AccordionContent class="text-mist">
-                {{ text(item.answer) }}
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
         </div>
       </div>
     </div>

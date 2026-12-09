@@ -54,7 +54,12 @@ function itemProgress(index: number): number {
             >
               <div class="relative aspect-[4/3] w-full lg:aspect-[5/4]">
                 <Transition name="art" mode="out-in">
-                  <DirectionArt :key="active.slug" :slug="active.slug" class="absolute inset-0" />
+                  <DirectionArt
+                    :key="active.slug"
+                    :slug="active.slug"
+                    :active="true"
+                    class="absolute inset-0"
+                  />
                 </Transition>
               </div>
             </div>

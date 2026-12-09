@@ -16,9 +16,15 @@ export default defineConfig({
     exclude: ['@swpu/ui', '@swpu/shared', '@swpu/types', '@swpu/utils'],
   },
   server: {
+    host: '0.0.0.0',
+    allowedHosts: true,
     fs: {
       allow: ['../..'],
     },
+  },
+  preview: {
+    host: '0.0.0.0',
+    allowedHosts: true,
   },
   build: {
     target: 'es2022',

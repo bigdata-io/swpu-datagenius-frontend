@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { nextTick, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { motion } from '@swpu/shared'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import MobileNavigation from '@/components/layout/MobileNavigation.vue'
+import { gsap, ScrollTrigger } from '@/lib/motion'
 import { usePreferencesStore } from '@/stores/preferences'
 import { updateDocumentTitle } from '@/router'
-import { ScrollTrigger } from '@/lib/motion'
 
 const route = useRoute()
 const preferences = usePreferencesStore()
@@ -26,6 +27,41 @@ watch(
     nextTick(() => ScrollTrigger.refresh())
   },
 )
+
+function onEnter(element: Element, done: () => void): void {
+  if (!preferences.motionEnabled || !(element instanceof HTMLElement)) {
+    done()
+    return
+  }
+
+  gsap.fromTo(
+    element,
+    { opacity: 0, y: motion.entry.pageY },
+    {
+      opacity: 1,
+      y: 0,
+      duration: motion.duration.base,
+      ease: motion.ease.out,
+      clearProps: 'transform,opacity',
+      onComplete: done,
+    },
+  )
+}
+
+function onLeave(element: Element, done: () => void): void {
+  if (!preferences.motionEnabled || !(element instanceof HTMLElement)) {
+    done()
+    return
+  }
+
+  gsap.to(element, {
+    opacity: 0,
+    y: -motion.entry.pageY / 2,
+    duration: motion.duration.fast,
+    ease: motion.ease.inOut,
+    onComplete: done,
+  })
+}
 </script>
 
 <template>
@@ -35,7 +71,7 @@ watch(
 
     <main class="flex-1">
       <RouterView v-slot="{ Component, route: current }">
-        <Transition name="page" mode="out-in">
+        <Transition name="page" mode="out-in" @enter="onEnter" @leave="onLeave">
           <component :is="Component" :key="current.path" />
         </Transition>
       </RouterView>
@@ -44,20 +80,3 @@ watch(
     <AppFooter />
   </div>
 </template>
-
-<style scoped>
-.page-enter-active,
-.page-leave-active {
-  transition: opacity 0.24s var(--ease-brand);
-}
-
-.page-enter-from,
-.page-leave-to {
-  opacity: 0;
-}
-
-html[data-motion='off'] .page-enter-active,
-html[data-motion='off'] .page-leave-active {
-  transition: none;
-}
-</style>

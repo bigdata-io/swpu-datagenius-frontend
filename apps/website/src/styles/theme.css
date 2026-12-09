@@ -22,6 +22,8 @@
   --color-brand-blue: #4263eb;
   --color-brand-purple: #7957d5;
   --color-brand-teal: #19b6b0;
+  /** 来自团队 Logo 的识别色，仅用于品牌细节，不参与三方向配色 */
+  --color-brand-signal: #36a5d0;
 
   /* ---- 字体 ---- */
   --font-sans:
@@ -36,6 +38,8 @@
 
   /* ---- 动效 ---- */
   --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-entry: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-panel: 0 24px 70px -32px rgb(5 12 26 / 70%);
   --animate-accordion-down: accordion-down 0.3s var(--ease-brand);
   --animate-accordion-up: accordion-up 0.24s var(--ease-brand);
   --animate-float-slow: float-slow 9s ease-in-out infinite;

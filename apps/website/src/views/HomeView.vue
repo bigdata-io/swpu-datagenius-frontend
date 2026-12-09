@@ -8,10 +8,12 @@ import RecruitmentSection from '@/components/home/RecruitmentSection.vue'
 </script>
 
 <template>
-  <HeroSection />
-  <AboutSection />
-  <DirectionsSection />
-  <OnlineJudgeSection />
-  <MembersSection />
-  <RecruitmentSection />
+  <div class="page-root">
+    <HeroSection />
+    <AboutSection />
+    <DirectionsSection />
+    <OnlineJudgeSection />
+    <MembersSection />
+    <RecruitmentSection />
+  </div>
 </template>

@@ -2,7 +2,9 @@
 /**
  * 互联网技术方向视觉：分层系统栈。
  * 三层等距平面代表前端 / 服务 / 数据，层间的虚线代表请求在链路中流动。
+ * 激活时三层按深度轻微错位，形成「链路展开」的反馈。
  */
+withDefaults(defineProps<{ active?: boolean }>(), { active: false })
 const planes = [86, 150, 214]
 
 const planePath = (y: number) => `M200 ${y - 42} L316 ${y} L200 ${y + 42} L84 ${y} Z`
@@ -22,11 +24,18 @@ const blocks = [
 </script>
 
 <template>
-  <svg viewBox="0 0 400 300" class="h-full w-full" aria-hidden="true">
+  <svg
+    viewBox="0 0 400 300"
+    class="h-full w-full"
+    :class="{ 'is-active': active }"
+    aria-hidden="true"
+  >
     <rect width="400" height="300" fill="var(--color-navy-900)" />
 
-    <g v-for="(y, index) in planes" :key="y">
+    <g v-for="(y, index) in planes" :key="y" data-art-step>
       <path
+        class="plane"
+        :style="{ '--shift': active ? `${(index - 1) * 6}px` : '0px' }"
         :d="planePath(y)"
         fill="var(--color-brand-teal)"
         :fill-opacity="index === 1 ? 0.16 : 0.08"
@@ -37,7 +46,7 @@ const blocks = [
       />
     </g>
 
-    <g>
+    <g data-art-step>
       <line
         v-for="item in connectors"
         :key="`${item.x}-${item.y1}`"
@@ -53,7 +62,7 @@ const blocks = [
       />
     </g>
 
-    <g>
+    <g data-art-step>
       <rect
         v-for="(block, index) in blocks"
         :key="index"
@@ -88,5 +97,14 @@ const blocks = [
   to {
     stroke-dashoffset: -18;
   }
+}
+
+.plane {
+  transform: translateY(var(--shift, 0px));
+  transition: transform 0.7s var(--ease-brand);
+}
+
+.is-active .flow {
+  animation-duration: 0.9s;
 }
 </style>

@@ -3,14 +3,10 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { usePreferencesStore } from '@/stores/preferences'
 
 /**
- * 首屏动态视觉：三层同心轨道 + 节点连线。
+ * 首屏动态视觉：三条轨道对应三个技术方向，层数相同、转速不同。
  *
- * 设计意图：三条轨道分别代表三个技术方向，层数相同、转速不同，没有任何一层是中心。
- * 鼠标靠近时节点被轻微推开并提亮，形成细腻的视觉响应。
- *
- * 性能与降级：
- * - DPR 上限 2，节点数量固定，离屏或标签页隐藏时暂停。
- * - 关闭动效时只绘制一帧静态画面。
+ * 桌面端强调指针靠近时的节点推斥与轨道高亮；移动端降低节点数、关闭跨轨连线，
+ * 并限制 DPR。关闭动效时只绘制一帧静态画面。
  */
 const canvas = ref<HTMLCanvasElement | null>(null)
 const preferences = usePreferencesStore()
@@ -41,40 +37,57 @@ interface Dust {
 }
 
 const RINGS: Ring[] = [
-  { radius: 0.3, count: 7, speed: 0.00022, color: 'blue' },
-  { radius: 0.58, count: 12, speed: -0.00016, color: 'teal' },
-  { radius: 0.86, count: 18, speed: 0.00011, color: 'purple' },
+  { radius: 0.32, count: 7, speed: 0.00022, color: 'blue' },
+  { radius: 0.6, count: 12, speed: -0.00016, color: 'teal' },
+  { radius: 0.88, count: 18, speed: 0.00011, color: 'purple' },
 ]
 
 const TAU = Math.PI * 2
-const POINTER_RADIUS = 170
+const POINTER_RADIUS = 180
 
 let width = 0
 let height = 0
+let lowPower = false
 let nodes: Node[] = []
 let dust: Dust[] = []
 let ringColors: string[] = []
+let signalColor = '#36a5d0'
 let rafId = 0
 let visible = true
 let observer: IntersectionObserver | undefined
 let resizeObserver: ResizeObserver | undefined
+let mediaQuery: MediaQueryList | undefined
 
 const pointer = { x: 0, y: 0, tx: 0, ty: 0, active: false }
 
 function readColors(): void {
   const styles = getComputedStyle(document.documentElement)
-  ringColors = RINGS.map((ring) => styles.getPropertyValue(`--color-brand-${ring.color}`).trim() || '#4263eb')
+  ringColors = RINGS.map(
+    (ring) => styles.getPropertyValue(`--color-brand-${ring.color}`).trim() || '#4263eb',
+  )
+  signalColor = styles.getPropertyValue('--color-brand-signal').trim() || '#36a5d0'
+}
+
+function rgba(hex: string, alpha: number): string {
+  const value = hex.replace('#', '')
+  const full = value.length === 3 ? value.replace(/(.)/g, '$1$1') : value
+  const number = Number.parseInt(full, 16)
+  const r = (number >> 16) & 255
+  const g = (number >> 8) & 255
+  const b = number & 255
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
 function buildNodes(): void {
   nodes = []
   RINGS.forEach((ring, ringIndex) => {
-    for (let index = 0; index < ring.count; index += 1) {
+    const count = lowPower ? Math.ceil(ring.count * 0.6) : ring.count
+    for (let index = 0; index < count; index += 1) {
       nodes.push({
         ring: ringIndex,
-        angle: (index / ring.count) * TAU,
+        angle: (index / count) * TAU,
         phase: Math.random() * TAU,
-        size: 1.6 + ringIndex * 0.5,
+        size: 1.8 + ringIndex * 0.6,
         x: 0,
         y: 0,
         influence: 0,
@@ -82,7 +95,7 @@ function buildNodes(): void {
     }
   })
 
-  dust = Array.from({ length: 34 }, () => ({
+  dust = Array.from({ length: lowPower ? 14 : 34 }, () => ({
     x: Math.random(),
     y: Math.random(),
     speed: 0.00004 + Math.random() * 0.00008,
@@ -94,13 +107,12 @@ function buildNodes(): void {
 function resize(): void {
   const element = canvas.value
   if (!element) return
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 2)
   width = element.clientWidth
   height = element.clientHeight
   element.width = Math.round(width * dpr)
   element.height = Math.round(height * dpr)
-  const context = element.getContext('2d')
-  context?.setTransform(dpr, 0, 0, dpr, 0, 0)
+  element.getContext('2d')?.setTransform(dpr, 0, 0, dpr, 0, 0)
 }
 
 function onPointerMove(event: PointerEvent): void {
@@ -120,6 +132,13 @@ function onPointerLeave(): void {
   pointer.active = false
 }
 
+function onBreakpointChange(event: MediaQueryListEvent): void {
+  lowPower = event.matches
+  buildNodes()
+  resize()
+  if (!preferences.motionEnabled) draw(0)
+}
+
 function draw(time: number): void {
   const element = canvas.value
   const context = element?.getContext('2d')
@@ -132,15 +151,23 @@ function draw(time: number): void {
 
   const cx = width / 2
   const cy = height / 2
-  const radius = (Math.min(width, height) / 2) * 0.94
-  const tiltX = pointer.active ? (pointer.x - cx) * 0.035 : 0
-  const tiltY = pointer.active ? (pointer.y - cy) * 0.035 : 0
+  const radius = (Math.min(width, height) / 2) * 0.9
+  const speedScale = lowPower ? 0.55 : 1
+  const tiltX = pointer.active ? (pointer.x - cx) * 0.045 : 0
+  const tiltY = pointer.active ? (pointer.y - cy) * 0.045 : 0
 
-  // 节点位置
+  // 中心柔光：让深色首屏有光源，而不是只靠线框
+  const glow = context.createRadialGradient(cx, cy, 0, cx, cy, radius * 1.15)
+  glow.addColorStop(0, rgba(signalColor, 0.14))
+  glow.addColorStop(0.45, rgba(signalColor, 0.045))
+  glow.addColorStop(1, rgba(signalColor, 0))
+  context.fillStyle = glow
+  context.fillRect(0, 0, width, height)
+
   for (const node of nodes) {
     const ring = RINGS[node.ring]!
-    const angle = node.angle + time * ring.speed
-    const ringRadius = radius * ring.radius + Math.sin(time * 0.0009 + node.phase) * 3
+    const angle = node.angle + time * ring.speed * speedScale
+    const ringRadius = radius * ring.radius + Math.sin(time * 0.0009 * speedScale + node.phase) * 3
     const depth = 1 + node.ring * 0.45
 
     let x = cx + tiltX * depth + Math.cos(angle) * ringRadius
@@ -152,8 +179,8 @@ function draw(time: number): void {
       const dy = y - pointer.y
       const distance = Math.hypot(dx, dy) || 1
       influence = Math.max(0, 1 - distance / POINTER_RADIUS)
-      x += (dx / distance) * influence * 14
-      y += (dy / distance) * influence * 14
+      x += (dx / distance) * influence * 16
+      y += (dy / distance) * influence * 16
     }
 
     node.x = x
@@ -161,13 +188,23 @@ function draw(time: number): void {
     node.influence = influence
   }
 
-  // 三条轨道：外圈细线 + 轨道折线
+  // 三条轨道：底环 + 沿环缓慢移动的高亮弧段
   RINGS.forEach((ring, ringIndex) => {
+    const color = ringColors[ringIndex]!
+
     context.beginPath()
     context.arc(cx, cy, radius * ring.radius, 0, TAU)
-    context.globalAlpha = 0.08
+    context.globalAlpha = 0.1
     context.strokeStyle = '#ffffff'
     context.lineWidth = 1
+    context.stroke()
+
+    const sweep = time * ring.speed * speedScale * 2.6
+    context.beginPath()
+    context.arc(cx, cy, radius * ring.radius, sweep, sweep + 1.5)
+    context.globalAlpha = 0.34
+    context.strokeStyle = color
+    context.lineWidth = 2
     context.stroke()
 
     const ringNodes = nodes.filter((node) => node.ring === ringIndex)
@@ -177,45 +214,75 @@ function draw(time: number): void {
       else context.lineTo(node.x, node.y)
     })
     context.closePath()
-    context.globalAlpha = 0.22
-    context.strokeStyle = ringColors[ringIndex]!
+    context.globalAlpha = 0.26
+    context.strokeStyle = color
     context.lineWidth = 1
     context.stroke()
   })
 
-  // 相邻轨道之间的连线：距离越近越亮
-  for (let ringIndex = 0; ringIndex < RINGS.length - 1; ringIndex += 1) {
-    const inner = nodes.filter((node) => node.ring === ringIndex)
-    const outer = nodes.filter((node) => node.ring === ringIndex + 1)
-    const threshold = radius * 0.36
+  // 相邻轨道之间的连线：桌面端才绘制，避免小屏过载
+  if (!lowPower) {
+    for (let ringIndex = 0; ringIndex < RINGS.length - 1; ringIndex += 1) {
+      const inner = nodes.filter((node) => node.ring === ringIndex)
+      const outer = nodes.filter((node) => node.ring === ringIndex + 1)
+      const threshold = radius * 0.36
 
-    for (const a of inner) {
-      for (const b of outer) {
-        const distance = Math.hypot(a.x - b.x, a.y - b.y)
-        if (distance > threshold) continue
-        context.beginPath()
-        context.moveTo(a.x, a.y)
-        context.lineTo(b.x, b.y)
-        context.globalAlpha = (1 - distance / threshold) * 0.3
-        context.strokeStyle = ringColors[ringIndex]!
-        context.lineWidth = 1
-        context.stroke()
+      for (const a of inner) {
+        for (const b of outer) {
+          const distance = Math.hypot(a.x - b.x, a.y - b.y)
+          if (distance > threshold) continue
+          context.beginPath()
+          context.moveTo(a.x, a.y)
+          context.lineTo(b.x, b.y)
+          context.globalAlpha = (1 - distance / threshold) * 0.3
+          context.strokeStyle = ringColors[ringIndex]!
+          context.lineWidth = 1
+          context.stroke()
+        }
       }
     }
+  }
+
+  // 指针与核心之间的细线：只在桌面端指针靠近时出现
+  if (pointer.active && !lowPower) {
+    const line = context.createLinearGradient(cx, cy, pointer.x, pointer.y)
+    line.addColorStop(0, rgba(signalColor, 0.28))
+    line.addColorStop(1, rgba(signalColor, 0))
+    context.beginPath()
+    context.moveTo(cx, cy)
+    context.lineTo(pointer.x, pointer.y)
+    context.globalAlpha = 1
+    context.strokeStyle = line
+    context.lineWidth = 1
+    context.stroke()
   }
 
   // 节点
   for (const node of nodes) {
     context.beginPath()
-    context.arc(node.x, node.y, node.size + node.influence * 1.6, 0, TAU)
-    context.globalAlpha = 0.55 + node.influence * 0.45
+    context.arc(node.x, node.y, node.size + node.influence * 2, 0, TAU)
+    context.globalAlpha = 0.6 + node.influence * 0.4
     context.fillStyle = ringColors[node.ring]!
+    context.shadowColor = ringColors[node.ring]!
+    context.shadowBlur = 4 + node.influence * 12
     context.fill()
+    context.shadowBlur = 0
   }
+
+  // 中心信号点
+  const pulse = 1 + Math.sin(time * 0.0016 * speedScale) * 0.12
+  context.beginPath()
+  context.arc(cx + tiltX, cy + tiltY, 4 * pulse, 0, TAU)
+  context.globalAlpha = 0.85
+  context.fillStyle = signalColor
+  context.shadowColor = signalColor
+  context.shadowBlur = 14
+  context.fill()
+  context.shadowBlur = 0
 
   // 缓慢上浮的微尘
   for (const particle of dust) {
-    const y = ((particle.y - time * particle.speed) % 1 + 1) % 1
+    const y = ((particle.y - time * particle.speed * speedScale) % 1 + 1) % 1
     context.beginPath()
     context.arc(particle.x * width, y * height, particle.size, 0, TAU)
     context.globalAlpha = particle.alpha
@@ -248,13 +315,19 @@ function onVisibilityChange(): void {
 }
 
 onMounted(() => {
+  mediaQuery = window.matchMedia('(max-width: 767px)')
+  lowPower = mediaQuery.matches
+  mediaQuery.addEventListener('change', onBreakpointChange)
+
   readColors()
   buildNodes()
   resize()
   draw(0)
 
-  window.addEventListener('pointermove', onPointerMove, { passive: true })
-  window.addEventListener('pointerleave', onPointerLeave)
+  if (!lowPower) {
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('pointerleave', onPointerLeave)
+  }
   document.addEventListener('visibilitychange', onVisibilityChange)
 
   if (canvas.value) {
@@ -282,6 +355,7 @@ onBeforeUnmount(() => {
   stop()
   observer?.disconnect()
   resizeObserver?.disconnect()
+  mediaQuery?.removeEventListener('change', onBreakpointChange)
   window.removeEventListener('pointermove', onPointerMove)
   window.removeEventListener('pointerleave', onPointerLeave)
   document.removeEventListener('visibilitychange', onVisibilityChange)

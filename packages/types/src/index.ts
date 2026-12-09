@@ -40,8 +40,12 @@ export interface Direction {
 
 export interface Member {
   id: string
+  /** 入学级，例如 2018 */
+  grade: number
   name: LocalizedText
-  role: LocalizedText
+  /** 简介；为空时列表只展示名字 */
+  intro: LocalizedText
+  /** 仅用于占位头像取色，不在界面展示方向 */
   direction: DirectionSlug
   bio: LocalizedText
   /** GitHub 个人主页，留空则不渲染链接 */
@@ -49,28 +53,6 @@ export interface Member {
   /** 头像图片地址，留空则使用几何占位头像 */
   avatar?: string
   placeholder: boolean
-}
-
-export type PostCategory = 'article' | 'devlog' | 'news' | 'event'
-
-export interface Post {
-  slug: string
-  title: LocalizedText
-  excerpt: LocalizedText
-  /** 正文段落 */
-  body: LocalizedText[]
-  category: PostCategory
-  tags: string[]
-  /** ISO 日期，缺省时不展示日期 */
-  date?: string
-  author?: LocalizedText
-  placeholder: boolean
-}
-
-export interface FaqItem {
-  id: string
-  question: LocalizedText
-  answer: LocalizedText
 }
 
 export interface NavItem {

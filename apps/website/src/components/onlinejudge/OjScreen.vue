@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
 import type { OjScreen } from '@/data/onlineJudge'
 import { useLocalized } from '@/composables/useLocalized'
 
@@ -7,15 +6,15 @@ import { useLocalized } from '@/composables/useLocalized'
  * OnlineJudge 占位屏。
  * 只画结构骨架并明确标注「占位」，不出现任何题目、竞赛、用户或排名数据。
  */
-defineProps<{ screen: OjScreen }>()
+withDefaults(defineProps<{ screen: OjScreen; active?: boolean }>(), { active: false })
 
-const { t } = useI18n()
 const { text } = useLocalized()
 </script>
 
 <template>
   <div
     class="flex h-full w-full flex-col overflow-hidden rounded-card border border-white/12 bg-navy-950 text-white"
+    :class="{ 'is-active': active }"
   >
     <!-- 窗口栏 -->
     <div class="flex items-center gap-2 border-b border-white/10 px-4 py-3">
@@ -23,7 +22,7 @@ const { text } = useLocalized()
       <span class="size-2.5 rounded-pill bg-white/20" aria-hidden="true" />
       <span class="size-2.5 rounded-pill bg-white/20" aria-hidden="true" />
       <span class="ml-3 flex-1 truncate rounded-pill bg-white/6 px-3 py-1 text-[11px] text-mist">
-        OnlineJudge · {{ t('onlineJudge.screenLabel') }}
+        OnlineJudge
       </span>
     </div>
 
@@ -34,7 +33,7 @@ const { text } = useLocalized()
       </div>
 
       <!-- 列表骨架 -->
-      <div v-if="screen.variant === 'list'" class="mt-5 space-y-3">
+      <div v-if="screen.variant === 'list'" class="skeleton mt-5 space-y-3">
         <div
           v-for="row in 5"
           :key="row"
@@ -47,7 +46,7 @@ const { text } = useLocalized()
       </div>
 
       <!-- 时间线骨架 -->
-      <div v-else-if="screen.variant === 'timeline'" class="mt-5 space-y-4">
+      <div v-else-if="screen.variant === 'timeline'" class="skeleton mt-5 space-y-4">
         <div v-for="row in 3" :key="row" class="flex items-start gap-3">
           <span class="mt-1 size-2.5 shrink-0 rounded-pill bg-white/20" />
           <div class="flex-1 space-y-2">
@@ -58,7 +57,7 @@ const { text } = useLocalized()
       </div>
 
       <!-- 排行骨架 -->
-      <div v-else class="mt-5 space-y-3">
+      <div v-else class="skeleton mt-5 space-y-3">
         <div v-for="row in 5" :key="row" class="flex items-center gap-3">
           <span class="w-4 text-[11px] text-mist tabular-nums">{{ row }}</span>
           <span class="size-5 shrink-0 rounded-sm bg-white/12" />
@@ -67,14 +66,33 @@ const { text } = useLocalized()
         </div>
       </div>
 
-      <!-- 占位水印 -->
-      <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <span
-          class="-rotate-6 rounded-pill border border-dashed border-white/30 bg-navy-950/80 px-3 py-1 text-xs text-white/70"
-        >
-          {{ t('onlineJudge.screenLabel') }}
-        </span>
-      </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.skeleton span {
+  position: relative;
+  overflow: hidden;
+}
+
+.is-active .skeleton span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 14%), transparent);
+  transform: translateX(-100%);
+  animation: skeleton-sweep 1.8s linear infinite;
+}
+
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+html[data-motion='off'] .skeleton span::after {
+  content: none;
+  animation: none;
+}
+</style>
