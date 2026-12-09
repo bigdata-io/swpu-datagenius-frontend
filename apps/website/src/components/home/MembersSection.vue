@@ -44,23 +44,26 @@ const gradeGroups = computed(() =>
         <span>{{ t('members.countUnit') }}</span>
       </div>
 
-      <!-- 年级分组：左侧年份刻度，右侧成员名字；中间列下沉形成阅读节奏 -->
-      <ul v-reveal="{ children: true, stagger: 0.05 }" class="mt-8 space-y-3">
+      <!-- 年级分组：年份刻度固定，成员横排、可横向自由滚动 -->
+      <ul v-reveal="{ children: true, stagger: 0.05 }" class="mt-8 space-y-4">
         <li
-          v-for="(group, index) in gradeGroups"
+          v-for="group in gradeGroups"
           :key="group.grade"
           data-reveal-item
-          class="grid gap-2 rounded-card border border-line bg-surface/60 px-5 py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-6"
-          :class="index % 2 === 1 ? 'lg:ml-6' : ''"
+          class="rounded-card border border-line bg-surface/60 px-5 py-4"
         >
-          <div class="text-xl font-semibold tabular-nums text-ink">
-            {{ t('members.gradeLabel', { grade: group.grade }) }}
+          <div class="flex items-center gap-6">
+            <div class="shrink-0 text-xl font-semibold tabular-nums text-ink">
+              {{ t('members.gradeLabel', { grade: group.grade }) }}
+            </div>
+            <div class="members-scroll min-w-0 flex-1 overflow-x-auto pb-1">
+              <ul class="flex min-w-max items-center gap-x-8">
+                <li v-for="member in group.members" :key="member.id" class="shrink-0">
+                  <MemberCard :member="member" />
+                </li>
+              </ul>
+            </div>
           </div>
-          <ul class="flex flex-wrap gap-x-8 gap-y-1">
-            <li v-for="member in group.members" :key="member.id">
-              <MemberCard :member="member" />
-            </li>
-          </ul>
         </li>
       </ul>
 

@@ -47,4 +47,27 @@
     align-items: flex-start;
     padding-block: clamp(1rem, 4vh, 3rem);
   }
+
+  /** 成员横排滚动的细滚动条（横向） */
+  .members-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-muted) transparent;
+  }
+
+  .members-scroll::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .members-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .members-scroll::-webkit-scrollbar-thumb {
+    background: var(--color-ink-muted);
+    border-radius: 999px;
+  }
+
+  .members-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--color-ink);
+  }
 }
